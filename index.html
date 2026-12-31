@@ -168,6 +168,7 @@
     <a href="#governance">Governance</a>
     <a href="#results">Results</a>
     <a href="#wiki">Wiki test</a>
+    <a href="#websearch">Web vs RAG</a>
     <a href="#takeaways">Takeaways</a>
     <span class="spacer"></span>
     <a class="code-link" href="https://hallaai.github.io/hallaai/#news-rag-flow">hallaai.github.io ↗</a>
@@ -515,10 +516,67 @@
         </ul>
       </div>
     </div>
-    <p class="note">Also tested: answering from live web search with no corpus at all (restricted to
-      the corpus's own outlets, and open web). On public-news questions, quality and latency landed
-      close to RAG — which is the honest reason to choose RAG for its <em>access, determinism and
-      governance</em>, not for a higher score on public data.</p>
+    <p class="note">We also ran the sharper challenger — answering with no corpus at all, from live
+      web search. The measured result is in the next section.</p>
+  </div>
+</section>
+
+<!-- WEB SEARCH EXPERIMENT (measured) -->
+<section id="websearch" class="band1">
+  <div class="wrap">
+    <span class="tag">Experiment · measured</span>
+    <h2>Web search from scratch lost — by about 6.6 points</h2>
+    <p class="lead-in">The obvious question: if a model can just search the web, why keep a corpus?
+      So we answered the same 16 questions with no corpus — Claude (Sonnet) driving live web
+      search — and judged them blind with the very same two judges and rubric as the RAG
+      conditions. The open-web condition scored <strong>2.83 / 10</strong> against the best RAG
+      condition's <strong>9.41</strong>. The recency advantage could only help open web, and it
+      still lost by a wide margin.</p>
+
+    <div class="cmp">
+      <div class="row">
+        <div class="lab"><b>Best RAG — simple · Claude</b><span class="muted">9.41 / 10</span></div>
+        <div class="track"><div class="fill a" style="width:94.1%">9.41</div></div>
+      </div>
+      <div class="row">
+        <div class="lab"><b>Web search — open web, no corpus</b><span class="muted">2.83 / 10</span></div>
+        <div class="track"><div class="fill b" style="width:28.3%">2.83</div></div>
+      </div>
+    </div>
+
+    <table class="tbl">
+      <tr>
+        <th>Condition</th><th style="text-align:right">Sonnet judge</th>
+        <th style="text-align:right">Gemini judge</th><th style="text-align:right">Mean score</th>
+        <th>Verified-quote rate</th><th style="text-align:right">Mean latency</th>
+      </tr>
+      <tr><td>multi · gemini</td><td class="num">8.40</td><td class="num">9.71</td><td class="num">9.05</td><td>1.00</td><td class="num">90.4 s</td></tr>
+      <tr><td>simple · gemini</td><td class="num">8.27</td><td class="num">9.63</td><td class="num">8.95</td><td>0.99</td><td class="num">84.4 s</td></tr>
+      <tr><td>multi · claude</td><td class="num">8.81</td><td class="num">9.83</td><td class="num">9.32</td><td>0.99</td><td class="num">104.9 s</td></tr>
+      <tr><td class="best">simple · claude</td><td class="num">8.94</td><td class="num">9.88</td><td class="num best">9.41</td><td>0.98</td><td class="num">87.8 s</td></tr>
+      <tr><td>web · open</td><td class="num">3.33</td><td class="num">2.33</td><td class="num">2.83</td><td>2 of 16 checkable</td><td class="num">16.7 s</td></tr>
+    </table>
+
+    <div class="two" style="margin-top:22px">
+      <div class="card bad">
+        <h3>Why it collapsed</h3>
+        <p class="muted" style="margin:0">Live search returned almost nothing it could ground an
+          answer in: only <b>2 of 16</b> web answers contained a quote that could be checked against
+          a source at all. With nothing verifiable to stand on, both judges scored the answers far
+          below every RAG condition — and the gap is too large for the recency confound to explain.</p>
+      </div>
+      <div class="card">
+        <h3>And not even cheaper</h3>
+        <p class="muted" style="margin:0">Web search was faster per question (~17 s vs ~90 s) because
+          the RAG pipeline makes several deliberate LLM calls — but it was the most <em>expensive</em>
+          condition at about <b>$0.15</b>/question (≈5 searches each plus reading full pages),
+          against ~$0.02–0.06 for RAG. Speed bought nothing when the answers were unusable.</p>
+      </div>
+    </div>
+    <p class="note">The domain-restricted web condition (search limited to the corpus's own outlets)
+      did not complete on this run — the provider rejected the domain filter — so the comparison here
+      is open web, the variant most favourable to web search. It still lost. 16 questions, one sample
+      each, blind-judged by <code>claude-sonnet-5-5</code> and <code>gemini-3.5-flash</code>.</p>
   </div>
 </section>
 
